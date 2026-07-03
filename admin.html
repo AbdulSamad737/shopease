@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - ShopEase</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background: #ecf0f1;
+        }
+
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 15px;
+            font-weight: bold;
+        }
+
+        header nav a:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 220px;
+            background: #34495e;
+            min-height: calc(100vh - 64px);
+            padding-top: 20px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .sidebar a:hover {
+            background: #2980b9;
+        }
+
+        .sidebar a.active {
+            background: #2980b9;
+            border-left: 4px solid #3498db;
+        }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            padding: 30px;
+        }
+
+        .main h2 {
+            margin-bottom: 25px;
+            color: #2c3e50;
+        }
+
+        /* Section visibility */
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Dashboard Cards */
+        .cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            width: 220px;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+        }
+
+        .card h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .card p {
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .card.products-card p { color: #3498db; }
+        .card.orders-card p { color: #e67e22; }
+        .card.customers-card p { color: #9b59b6; }
+        .card.revenue-card p { color: #27ae60; }
+
+        /* Tables */
+        .table-section {
+            margin-top: 30px;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .table-header h2 {
+            margin-bottom: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        th, td {
+            border: 1px solid #eee;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background: #3498db;
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* Buttons */
+        button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .edit {
+            background: #27ae60;
+        }
+
+        .delete {
+            background: #e74c3c;
+        }
+
+        .add-btn {
+            background: #3498db;
+            padding: 10px 20px;
+            font-size: 15px;
+        }
+
+        .view-btn {
+            background: #8e44ad;
+        }
+
+        .status-btn {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-pending { background: #f39c12; }
+        .status-shipped { background: #3498db; }
+        .status-delivered { background: #27ae60; }
+        .status-cancelled { background: #e74c3c; }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-box {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-box h2 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 12px;
+            right: 18px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #2c3e50;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        .form-submit {
+            width: 100%;
+            padding: 12px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .form-submit:hover {
+            background: #219a52;
+        }
+
+        /* Search Bar */
+        .search-bar {
+            padding: 10px 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+            width: 250px;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #27ae60;
+            color: white;
+            padding: 14px 25px;
+            border-radius: 8px;
+            font-size: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            z-index: 2000;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.error {
+            background: #e74c3c;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 16px;
+        }
+
+        /* Settings Form */
+        .settings-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+        }
+
+        .settings-card h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+        <h2>ShopEase Admin Panel</h2>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="login.html" id="logoutBtn">Logout</a>
+        </nav>
+    </header>
+
+    <div class="container">
+
+        <!-- Sidebar Navigation -->
+        <div class="sidebar">
+            <a href="#" class="nav-link active" data-section="dashboard">📊 Dashboard</a>
+            <a href="#" class="nav-link" data-section="products">📦 Manage Products</a>
+            <a href="#" class="nav-link" data-section="orders">📋 Manage Orders</a>
+            <a href="#" class="nav-link" data-section="inventory">🏬 Inventory</a>
+            <a href="#" class="nav-link" data-section="customers">👥 Customers</a>
+            <a href="#" class="nav-link" data-section="reports">📈 Reports</a>
+            <a href="#" class="nav-link" data-section="settings">⚙️ Settings</a>
+        </div>
+
+        <div class="main">
+
+            <!-- ==================== DASHBOARD SECTION ==================== -->
+            <div class="section active" id="sec-dashboard">
+                <h2>Dashboard Overview</h2>
+
+                <div class="cards">
+                    <div class="card products-card">
+                        <h3>Total Products</h3>
+                        <p id="statProducts">0</p>
+                    </div>
+                    <div class="card orders-card">
+                        <h3>Total Orders</h3>
+                        <p id="statOrders">0</p>
+                    </div>
+                    <div class="card customers-card">
+                        <h3>Customers</h3>
+                        <p id="statCustomers">0</p>
+                    </div>
+                    <div class="card revenue-card">
+                        <h3>Revenue</h3>
+                        <p id="statRevenue">₹0</p>
+                    </div>
+                </div>
+
+                <div class="table-section">
+                    <h2 style="margin-bottom:15px;">Recent Orders</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentOrdersBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ==================== PRODUCTS SECTION ==================== -->
+            <div class="section" id="sec-products">
+                <div class="table-header">
+                    <h2>Manage Products</h2>
+                    <div>
+                        <input type="text" class="search-bar" id="productSearch" placeholder="Search products...">
+                        <button class="add-btn" onclick="openAddProductModal()">+ Add Product</button>
+                    </div>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Product</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Category</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTableBody"></tbody>
+                </table>
+            </div>
+
+            <!-- ==================== ORDERS SECTION ==================== -->
+            <div class="section" id="sec-orders">
+                <div class="table-header">
+                    <h2>Manage Orders</h2>
+                    <input type="text" class="search-bar" id="orderSearch" placeholder="Search orders...">
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Items</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody"></tbody>
+                </table>
+            </div>
+
+            <!-- ==================== INVENTORY SECTION ==================== -->
+            <div class="section" id="sec-inventory">
+                <h2>Inventory Overview</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Product</th>
+                            <th>Stock</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTableBody"></tbody>
+                </table>
+            </div>
+
+            <!-- ==================== CUSTOMERS SECTION ==================== -->
+            <div class="section" id="sec-customers">
+                <div class="table-header">
+                    <h2>Customers</h2>
+                    <input type="text" class="search-bar" id="customerSearch" placeholder="Search customers...">
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Orders</th>
+                            <th>Total Spent</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customersTableBody"></tbody>
+                </table>
+            </div>
+
+            <!-- ==================== REPORTS SECTION ==================== -->
+            <div class="section" id="sec-reports">
+                <h2>Reports</h2>
+
+                <div class="cards" style="margin-bottom:30px;">
+                    <div class="card products-card">
+                        <h3>Products in Stock</h3>
+                        <p id="reportInStock">0</p>
+                    </div>
+                    <div class="card orders-card">
+                        <h3>Pending Orders</h3>
+                        <p id="reportPending">0</p>
+                    </div>
+                    <div class="card customers-card">
+                        <h3>Delivered Orders</h3>
+                        <p id="reportDelivered">0</p>
+                    </div>
+                    <div class="card revenue-card">
+                        <h3>Total Revenue</h3>
+                        <p id="reportRevenue">₹0</p>
+                    </div>
+                </div>
+
+                <div class="table-section">
+                    <h2 style="margin-bottom:15px;">Top Selling Products</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Units Sold</th>
+                                <th>Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topProductsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ==================== SETTINGS SECTION ==================== -->
+            <div class="section" id="sec-settings">
+                <h2>Settings</h2>
+
+                <div class="settings-card">
+                    <h3>Store Settings</h3>
+                    <form id="settingsForm">
+                        <div class="form-group">
+                            <label for="storeName">Store Name</label>
+                            <input type="text" id="storeName" value="ShopEase">
+                        </div>
+                        <div class="form-group">
+                            <label for="storeEmail">Contact Email</label>
+                            <input type="email" id="storeEmail" value="admin@shopease.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="currency">Currency</label>
+                            <select id="currency">
+                                <option value="INR" selected>₹ INR</option>
+                                <option value="USD">$ USD</option>
+                                <option value="EUR">€ EUR</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="freeShipping">Free Shipping Above (₹)</label>
+                            <input type="number" id="freeShipping" value="1000">
+                        </div>
+                        <button type="submit" class="form-submit">Save Settings</button>
+                    </form>
+                </div>
+
+                <div class="settings-card" style="margin-top:20px;">
+                    <h3>Data Management</h3>
+                    <p style="color:#777; margin-bottom:15px;">Reset all admin data to defaults.</p>
+                    <button class="delete" onclick="resetAllData()">Reset All Data</button>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ==================== PRODUCT MODAL ==================== -->
+    <div class="modal-overlay" id="productModal">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeProductModal()">&times;</button>
+            <h2 id="productModalTitle">Add Product</h2>
+            <form id="productForm">
+                <input type="hidden" id="productEditId">
+                <div class="form-group">
+                    <label for="prodName">Product Name</label>
+                    <input type="text" id="prodName" placeholder="Enter product name" required>
+                </div>
+                <div class="form-group">
+                    <label for="prodPrice">Price (₹)</label>
+                    <input type="number" id="prodPrice" placeholder="Enter price" required>
+                </div>
+                <div class="form-group">
+                    <label for="prodStock">Stock</label>
+                    <input type="number" id="prodStock" placeholder="Enter stock quantity" required>
+                </div>
+                <div class="form-group">
+                    <label for="prodCategory">Category</label>
+                    <select id="prodCategory" required>
+                        <option value="">Select category</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Accessories">Accessories</option>
+                        <option value="Clothing">Clothing</option>
+                        <option value="Home">Home & Kitchen</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <button type="submit" class="form-submit" id="productFormBtn">Add Product</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== ORDER STATUS MODAL ==================== -->
+    <div class="modal-overlay" id="orderModal">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeOrderModal()">&times;</button>
+            <h2>Update Order Status</h2>
+            <form id="orderStatusForm">
+                <input type="hidden" id="orderEditId">
+                <div class="form-group">
+                    <label for="orderEditStatus">Status</label>
+                    <select id="orderEditStatus" required>
+                        <option value="Pending">Pending</option>
+                        <option value="Shipped">Shipped</option>
+                        <option value="Delivered">Delivered</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <button type="submit" class="form-submit">Update Status</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== INVENTORY MODAL ==================== -->
+    <div class="modal-overlay" id="inventoryModal">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeInventoryModal()">&times;</button>
+            <h2>Update Stock</h2>
+            <form id="inventoryForm">
+                <input type="hidden" id="invEditId">
+                <p id="invProductName" style="font-weight:bold; margin-bottom:15px; color:#2c3e50;"></p>
+                <div class="form-group">
+                    <label for="invNewStock">New Stock Quantity</label>
+                    <input type="number" id="invNewStock" placeholder="Enter new stock" required>
+                </div>
+                <button type="submit" class="form-submit">Update Stock</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // =====================================================================
+        // DATA INITIALIZATION
+        // =====================================================================
+
+        const DEFAULT_PRODUCTS = [
+            { id: 101, name: "Laptop", price: 55000, stock: 20, category: "Electronics" },
+            { id: 102, name: "Smartphone", price: 25000, stock: 35, category: "Electronics" },
+            { id: 103, name: "Headphones", price: 2999, stock: 50, category: "Accessories" },
+            { id: 104, name: "Keyboard", price: 1499, stock: 40, category: "Accessories" },
+            { id: 105, name: "Mouse", price: 799, stock: 60, category: "Accessories" },
+            { id: 106, name: "Monitor", price: 18000, stock: 15, category: "Electronics" }
+        ];
+
+        const DEFAULT_ORDERS = [
+            { id: "ORD-100001", customer: "Rahul Sharma", items: "Laptop, Mouse", amount: 55799, date: "2026-07-01", status: "Delivered" },
+            { id: "ORD-100002", customer: "Priya Patel", items: "Smartphone", amount: 25000, date: "2026-07-02", status: "Shipped" },
+            { id: "ORD-100003", customer: "Arjun Singh", items: "Headphones, Keyboard", amount: 4498, date: "2026-07-02", status: "Pending" },
+            { id: "ORD-100004", customer: "Sneha Gupta", items: "Monitor", amount: 18000, date: "2026-07-03", status: "Pending" },
+            { id: "ORD-100005", customer: "Vikram Joshi", items: "Laptop, Headphones", amount: 57999, date: "2026-07-03", status: "Shipped" }
+        ];
+
+        const DEFAULT_CUSTOMERS = [
+            { id: 1, name: "Rahul Sharma", email: "rahul@email.com", orders: 3, totalSpent: 82799 },
+            { id: 2, name: "Priya Patel", email: "priya@email.com", orders: 2, totalSpent: 47000 },
+            { id: 3, name: "Arjun Singh", email: "arjun@email.com", orders: 1, totalSpent: 4498 },
+            { id: 4, name: "Sneha Gupta", email: "sneha@email.com", orders: 2, totalSpent: 36000 },
+            { id: 5, name: "Vikram Joshi", email: "vikram@email.com", orders: 1, totalSpent: 57999 }
+        ];
+
+        // Load or initialize data
+        function loadData(key, defaults) {
+            const stored = localStorage.getItem("admin_" + key);
+            if (stored) return JSON.parse(stored);
+            localStorage.setItem("admin_" + key, JSON.stringify(defaults));
+            return JSON.parse(JSON.stringify(defaults));
+        }
+
+        function saveData(key, data) {
+            localStorage.setItem("admin_" + key, JSON.stringify(data));
+        }
+
+        let adminProducts = loadData("products", DEFAULT_PRODUCTS);
+        let adminOrders = loadData("orders", DEFAULT_ORDERS);
+        let adminCustomers = loadData("customers", DEFAULT_CUSTOMERS);
+
+        // =====================================================================
+        // UTILITY FUNCTIONS
+        // =====================================================================
+
+        function formatPrice(num) {
+            return "₹" + num.toLocaleString("en-IN");
+        }
+
+        function showToast(message, isError) {
+            const toast = document.getElementById("toast");
+            toast.textContent = message;
+            toast.className = isError ? "toast error" : "toast";
+            toast.style.display = "block";
+            setTimeout(() => { toast.style.display = "none"; }, 2500);
+        }
+
+        function getStatusClass(status) {
+            const map = {
+                "Pending": "status-pending",
+                "Shipped": "status-shipped",
+                "Delivered": "status-delivered",
+                "Cancelled": "status-cancelled"
+            };
+            return map[status] || "status-pending";
+        }
+
+        // =====================================================================
+        // SIDEBAR NAVIGATION
+        // =====================================================================
+
+        document.querySelectorAll(".nav-link").forEach(link => {
+            link.addEventListener("click", function (e) {
+                e.preventDefault();
+
+                // Update active sidebar link
+                document.querySelectorAll(".nav-link").forEach(l => l.classList.remove("active"));
+                this.classList.add("active");
+
+                // Show correct section
+                const section = this.getAttribute("data-section");
+                document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+                document.getElementById("sec-" + section).classList.add("active");
+
+                // Refresh data for the section
+                refreshSection(section);
+            });
+        });
+
+        function refreshSection(section) {
+            switch (section) {
+                case "dashboard": renderDashboard(); break;
+                case "products": renderProducts(); break;
+                case "orders": renderOrders(); break;
+                case "inventory": renderInventory(); break;
+                case "customers": renderCustomers(); break;
+                case "reports": renderReports(); break;
+            }
+        }
+
+        // =====================================================================
+        // DASHBOARD
+        // =====================================================================
+
+        function renderDashboard() {
+            document.getElementById("statProducts").textContent = adminProducts.length;
+            document.getElementById("statOrders").textContent = adminOrders.length;
+            document.getElementById("statCustomers").textContent = adminCustomers.length;
+
+            const revenue = adminOrders
+                .filter(o => o.status !== "Cancelled")
+                .reduce((sum, o) => sum + o.amount, 0);
+            document.getElementById("statRevenue").textContent = formatPrice(revenue);
+
+            // Recent orders (last 5)
+            const recent = adminOrders.slice(-5).reverse();
+            const tbody = document.getElementById("recentOrdersBody");
+            if (recent.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No orders yet</td></tr>';
+                return;
+            }
+            tbody.innerHTML = recent.map(o => `
+                <tr>
+                    <td>${o.id}</td>
+                    <td>${o.customer}</td>
+                    <td>${formatPrice(o.amount)}</td>
+                    <td><span class="status-btn ${getStatusClass(o.status)}">${o.status}</span></td>
+                </tr>
+            `).join("");
+        }
+
+        // =====================================================================
+        // PRODUCTS CRUD
+        // =====================================================================
+
+        function renderProducts(filter) {
+            let data = adminProducts;
+            if (filter) {
+                const q = filter.toLowerCase();
+                data = data.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+            }
+
+            const tbody = document.getElementById("productsTableBody");
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No products found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = data.map(p => `
+                <tr>
+                    <td>${p.id}</td>
+                    <td>${p.name}</td>
+                    <td>${formatPrice(p.price)}</td>
+                    <td>${p.stock}</td>
+                    <td>${p.category}</td>
+                    <td>
+                        <button class="edit" onclick="openEditProductModal(${p.id})">Edit</button>
+                        <button class="delete" onclick="deleteProduct(${p.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        // Search
+        document.getElementById("productSearch").addEventListener("input", function () {
+            renderProducts(this.value);
+        });
+
+        // Add Product Modal
+        function openAddProductModal() {
+            document.getElementById("productModalTitle").textContent = "Add Product";
+            document.getElementById("productFormBtn").textContent = "Add Product";
+            document.getElementById("productForm").reset();
+            document.getElementById("productEditId").value = "";
+            document.getElementById("productModal").style.display = "flex";
+        }
+
+        // Edit Product Modal
+        function openEditProductModal(id) {
+            const product = adminProducts.find(p => p.id === id);
+            if (!product) return;
+
+            document.getElementById("productModalTitle").textContent = "Edit Product";
+            document.getElementById("productFormBtn").textContent = "Save Changes";
+            document.getElementById("productEditId").value = id;
+            document.getElementById("prodName").value = product.name;
+            document.getElementById("prodPrice").value = product.price;
+            document.getElementById("prodStock").value = product.stock;
+            document.getElementById("prodCategory").value = product.category;
+            document.getElementById("productModal").style.display = "flex";
+        }
+
+        function closeProductModal() {
+            document.getElementById("productModal").style.display = "none";
+        }
+
+        // Save Product (Add or Edit)
+        document.getElementById("productForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const editId = document.getElementById("productEditId").value;
+            const name = document.getElementById("prodName").value.trim();
+            const price = parseInt(document.getElementById("prodPrice").value);
+            const stock = parseInt(document.getElementById("prodStock").value);
+            const category = document.getElementById("prodCategory").value;
+
+            if (editId) {
+                // Editing
+                const product = adminProducts.find(p => p.id === parseInt(editId));
+                if (product) {
+                    product.name = name;
+                    product.price = price;
+                    product.stock = stock;
+                    product.category = category;
+                    showToast("Product updated successfully!");
+                }
+            } else {
+                // Adding
+                const newId = adminProducts.length > 0
+                    ? Math.max(...adminProducts.map(p => p.id)) + 1
+                    : 101;
+                adminProducts.push({ id: newId, name, price, stock, category });
+                showToast("Product added successfully!");
+            }
+
+            saveData("products", adminProducts);
+            closeProductModal();
+            renderProducts();
+            renderDashboard();
+        });
+
+        // Delete Product
+        function deleteProduct(id) {
+            const product = adminProducts.find(p => p.id === id);
+            if (!product) return;
+
+            if (confirm(`Are you sure you want to delete "${product.name}"?`)) {
+                adminProducts = adminProducts.filter(p => p.id !== id);
+                saveData("products", adminProducts);
+                renderProducts();
+                renderDashboard();
+                showToast("Product deleted!", true);
+            }
+        }
+
+        // =====================================================================
+        // ORDERS
+        // =====================================================================
+
+        function renderOrders(filter) {
+            let data = adminOrders;
+            if (filter) {
+                const q = filter.toLowerCase();
+                data = data.filter(o =>
+                    o.id.toLowerCase().includes(q) ||
+                    o.customer.toLowerCase().includes(q) ||
+                    o.status.toLowerCase().includes(q)
+                );
+            }
+
+            const tbody = document.getElementById("ordersTableBody");
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No orders found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = data.map(o => `
+                <tr>
+                    <td>${o.id}</td>
+                    <td>${o.customer}</td>
+                    <td>${o.items}</td>
+                    <td>${formatPrice(o.amount)}</td>
+                    <td>${o.date}</td>
+                    <td><span class="status-btn ${getStatusClass(o.status)}">${o.status}</span></td>
+                    <td>
+                        <button class="edit" onclick="openOrderStatusModal('${o.id}')">Update</button>
+                        <button class="delete" onclick="deleteOrder('${o.id}')">Delete</button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        document.getElementById("orderSearch").addEventListener("input", function () {
+            renderOrders(this.value);
+        });
+
+        function openOrderStatusModal(orderId) {
+            const order = adminOrders.find(o => o.id === orderId);
+            if (!order) return;
+            document.getElementById("orderEditId").value = orderId;
+            document.getElementById("orderEditStatus").value = order.status;
+            document.getElementById("orderModal").style.display = "flex";
+        }
+
+        function closeOrderModal() {
+            document.getElementById("orderModal").style.display = "none";
+        }
+
+        document.getElementById("orderStatusForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const orderId = document.getElementById("orderEditId").value;
+            const newStatus = document.getElementById("orderEditStatus").value;
+            const order = adminOrders.find(o => o.id === orderId);
+            if (order) {
+                order.status = newStatus;
+                saveData("orders", adminOrders);
+                closeOrderModal();
+                renderOrders();
+                renderDashboard();
+                showToast("Order status updated to " + newStatus);
+            }
+        });
+
+        function deleteOrder(orderId) {
+            if (confirm(`Delete order ${orderId}?`)) {
+                adminOrders = adminOrders.filter(o => o.id !== orderId);
+                saveData("orders", adminOrders);
+                renderOrders();
+                renderDashboard();
+                showToast("Order deleted!", true);
+            }
+        }
+
+        // =====================================================================
+        // INVENTORY
+        // =====================================================================
+
+        function renderInventory() {
+            const tbody = document.getElementById("inventoryTableBody");
+            if (adminProducts.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No products in inventory</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = adminProducts.map(p => {
+                let stockStatus, stockClass;
+                if (p.stock === 0) { stockStatus = "Out of Stock"; stockClass = "status-cancelled"; }
+                else if (p.stock <= 10) { stockStatus = "Low Stock"; stockClass = "status-pending"; }
+                else { stockStatus = "In Stock"; stockClass = "status-delivered"; }
+
+                return `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td>${p.name}</td>
+                        <td>${p.stock}</td>
+                        <td><span class="status-btn ${stockClass}">${stockStatus}</span></td>
+                        <td><button class="edit" onclick="openInventoryModal(${p.id})">Update Stock</button></td>
+                    </tr>`;
+            }).join("");
+        }
+
+        function openInventoryModal(id) {
+            const product = adminProducts.find(p => p.id === id);
+            if (!product) return;
+            document.getElementById("invEditId").value = id;
+            document.getElementById("invProductName").textContent = product.name + " (Current: " + product.stock + ")";
+            document.getElementById("invNewStock").value = product.stock;
+            document.getElementById("inventoryModal").style.display = "flex";
+        }
+
+        function closeInventoryModal() {
+            document.getElementById("inventoryModal").style.display = "none";
+        }
+
+        document.getElementById("inventoryForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const id = parseInt(document.getElementById("invEditId").value);
+            const newStock = parseInt(document.getElementById("invNewStock").value);
+            const product = adminProducts.find(p => p.id === id);
+            if (product) {
+                product.stock = newStock;
+                saveData("products", adminProducts);
+                closeInventoryModal();
+                renderInventory();
+                renderProducts();
+                showToast("Stock updated for " + product.name);
+            }
+        });
+
+        // =====================================================================
+        // CUSTOMERS
+        // =====================================================================
+
+        function renderCustomers(filter) {
+            let data = adminCustomers;
+            if (filter) {
+                const q = filter.toLowerCase();
+                data = data.filter(c => c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q));
+            }
+
+            const tbody = document.getElementById("customersTableBody");
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No customers found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = data.map(c => `
+                <tr>
+                    <td>${c.id}</td>
+                    <td>${c.name}</td>
+                    <td>${c.email}</td>
+                    <td>${c.orders}</td>
+                    <td>${formatPrice(c.totalSpent)}</td>
+                </tr>
+            `).join("");
+        }
+
+        document.getElementById("customerSearch").addEventListener("input", function () {
+            renderCustomers(this.value);
+        });
+
+        // =====================================================================
+        // REPORTS
+        // =====================================================================
+
+        function renderReports() {
+            const inStock = adminProducts.filter(p => p.stock > 0).length;
+            const pending = adminOrders.filter(o => o.status === "Pending").length;
+            const delivered = adminOrders.filter(o => o.status === "Delivered").length;
+            const revenue = adminOrders
+                .filter(o => o.status === "Delivered")
+                .reduce((sum, o) => sum + o.amount, 0);
+
+            document.getElementById("reportInStock").textContent = inStock;
+            document.getElementById("reportPending").textContent = pending;
+            document.getElementById("reportDelivered").textContent = delivered;
+            document.getElementById("reportRevenue").textContent = formatPrice(revenue);
+
+            // Top selling — count product mentions across orders
+            const productSales = {};
+            adminOrders.filter(o => o.status !== "Cancelled").forEach(order => {
+                const items = order.items.split(",").map(i => i.trim());
+                items.forEach(item => {
+                    if (!productSales[item]) productSales[item] = { units: 0, revenue: 0 };
+                    productSales[item].units += 1;
+                    const product = adminProducts.find(p => p.name === item);
+                    productSales[item].revenue += product ? product.price : 0;
+                });
+            });
+
+            const sorted = Object.entries(productSales)
+                .sort((a, b) => b[1].units - a[1].units);
+
+            const tbody = document.getElementById("topProductsBody");
+            if (sorted.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" class="empty-state">No sales data</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = sorted.map(([name, data]) => `
+                <tr>
+                    <td>${name}</td>
+                    <td>${data.units}</td>
+                    <td>${formatPrice(data.revenue)}</td>
+                </tr>
+            `).join("");
+        }
+
+        // =====================================================================
+        // SETTINGS
+        // =====================================================================
+
+        document.getElementById("settingsForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const settings = {
+                storeName: document.getElementById("storeName").value,
+                storeEmail: document.getElementById("storeEmail").value,
+                currency: document.getElementById("currency").value,
+                freeShipping: document.getElementById("freeShipping").value
+            };
+            localStorage.setItem("admin_settings", JSON.stringify(settings));
+            showToast("Settings saved successfully!");
+        });
+
+        // Load saved settings
+        function loadSettings() {
+            const saved = localStorage.getItem("admin_settings");
+            if (saved) {
+                const s = JSON.parse(saved);
+                document.getElementById("storeName").value = s.storeName || "ShopEase";
+                document.getElementById("storeEmail").value = s.storeEmail || "admin@shopease.com";
+                document.getElementById("currency").value = s.currency || "INR";
+                document.getElementById("freeShipping").value = s.freeShipping || 1000;
+            }
+        }
+
+        // Reset all data
+        function resetAllData() {
+            if (confirm("Are you sure? This will reset all products, orders, and customers to defaults.")) {
+                adminProducts = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+                adminOrders = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+                adminCustomers = JSON.parse(JSON.stringify(DEFAULT_CUSTOMERS));
+                saveData("products", adminProducts);
+                saveData("orders", adminOrders);
+                saveData("customers", adminCustomers);
+                localStorage.removeItem("admin_settings");
+                loadSettings();
+                renderDashboard();
+                showToast("All data has been reset to defaults!");
+            }
+        }
+
+        // =====================================================================
+        // CLOSE MODALS ON OVERLAY CLICK / ESCAPE
+        // =====================================================================
+
+        ["productModal", "orderModal", "inventoryModal"].forEach(id => {
+            document.getElementById(id).addEventListener("click", function (e) {
+                if (e.target === this) this.style.display = "none";
+            });
+        });
+
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") {
+                document.querySelectorAll(".modal-overlay").forEach(m => m.style.display = "none");
+            }
+        });
+
+        // =====================================================================
+        // INITIALIZE
+        // =====================================================================
+
+        loadSettings();
+        renderDashboard();
+    </script>
+
+</body>
+
+</html>
